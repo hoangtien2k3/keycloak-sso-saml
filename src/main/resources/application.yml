@@ -1,6 +1,6 @@
 server:
   port: 8082
-  name: Ezbuy Saml 001
+  name: Ezbuy Oidc 001
   servlet:
     session:
       cookie:
@@ -12,8 +12,8 @@ spring:
       client:
         registration:
           keycloak:
-            client-id: ezbuy-oidc-client
-            client-secret: INSERT_CLIENT_SECRET_HERE
+            client-id: ezbuy-oidc-client-01
+            client-secret: syCsMqlOJz6zHFfVhCbz0e9eTfQ6SacK
             scope: openid, profile, email
             authorization-grant-type: authorization_code
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
