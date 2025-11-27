@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAML 2.0 SSO Sequence Diagrams - Ezbuy-Saml-001 & Ezbuy-Saml-002	với Keycloak</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f5f7fa;
+            padding: 30px 20px;
+            line-height: 1.6;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            padding: 50px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.4em;
+            margin-bottom: 10px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin-top: 10px;
+        }
+
+        .overview {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 50px;
+            border-left: 4px solid #667eea;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .overview-item {
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+        }
+
+        .overview-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .overview-item code {
+            color: #e83e8c;
+            font-size: 0.9em;
+        }
+
+        .scenario {
+            margin-bottom: 60px;
+        }
+
+        .scenario h2 {
+            color: #2c3e50;
+            font-size: 1.6em;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .diagram-container {
+            background: #fafbfc;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+        }
+
+        .mermaid {
+            text-align: center;
+            min-height: 350px;
+        }
+
+        .summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 3px solid #28a745;
+        }
+
+        .summary h3 {
+            color: #27ae60;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .summary p {
+            color: #34495e;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>SAML 2.0 SSO Sequence Diagrams</h1>
+        <p class="subtitle">Ezbuy-Saml-001 and Ezbuy-Saml-002 Workflow with Keycloak Single Sign-On</p>
+    </div>
+
+    <div class="overview">
+        <h3 style="color: #667eea; margin-bottom: 15px;">📋 List of sample apps</h3>
+        <div class="overview-grid">
+            <div class="overview-item">
+                <strong>Ezbuy-Saml-001</strong>
+                <code>http://localhost:8082</code>
+            </div>
+            <div class="overview-item">
+                <strong>Ezbuy-Saml-002</strong>
+                <code>http://localhost:8083</code>
+            </div>
+            <div class="overview-item">
+                <strong>Keycloak</strong>
+                <code>http://localhost:8080</code>
+            </div>
+            <div class="overview-item">
+                <strong>Realm</strong>
+                <code>ezbuy-server</code>
+            </div>
+        </div>
+    </div>
+
+    <div class="scenario">
+            <h2>
+                <span class="scenario-icon">🔐</span>
+                Scenario 1: Login Flow - Ezbuy-Saml-001 (First Time)
+            </h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    participant User as 👤 User
+    participant Browser as 🌐 Browser
+    participant Ezbuy-Saml-001 as 📱 Ezbuy-Saml-001			<br/>(Port 8082)
+    participant Keycloak as 🔑 Keycloak IdP<br/>(localhost:8080)
+
+    User->>Browser: (1) Access http://localhost:8082/
+    Browser->>Ezbuy-Saml-001			: GET /
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: SecurityFilterChain: Check authentication
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: User not authenticated
+    Ezbuy-Saml-001			->>Browser: 302 Redirect to /saml2/authenticate/keycloak
+    Browser->>Ezbuy-Saml-001			: GET /saml2/authenticate/keycloak
+
+    Note over Ezbuy-Saml-001			: Spring Security SAML2<br/>creates SAML AuthnRequest
+
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: Create SAML AuthnRequest<br/>(EntityID, ACS URL, RelayState)
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: Sign request with keystore
+    Ezbuy-Saml-001			->>Browser: 302 Redirect to Keycloak SSO<br/>(POST with SAMLRequest)
+    Browser->>Keycloak: POST /realms/ezbuy-server/protocol/saml<br/>(SAML AuthnRequest)
+
+    Note over Keycloak: Validate SAMLRequest<br/>Check EntityID, Signature
+
+    Keycloak->>Keycloak: User not authenticated
+    Keycloak->>Browser: 200 OK - Display Login Page
+    Browser->>User: Display Keycloak Login Form
+
+    User->>Browser: Enter username/password
+    Browser->>Keycloak: POST /realms/ezbuy-server/login-actions/authenticate<br/>(credentials)
+
+    Note over Keycloak: Validate credentials<br/>Create SAML Response<br/>(Assertion with user info)
+
+    Keycloak->>Keycloak: Create SAML Assertion<br/>(NameID, Attributes, Conditions)
+    Keycloak->>Keycloak: Sign SAML Response
+    Keycloak->>Browser: 200 OK - POST form with SAMLResponse<br/>(auto-submit to ACS)
+    Browser->>Ezbuy-Saml-001			: POST /login/saml2/sso/keycloak<br/>(SAMLResponse)
+
+    Note over Ezbuy-Saml-001			: OpenSaml4AuthenticationProvider<br/>Validate SAML Response
+
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: Validate signature
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: Validate assertion (NotBefore, NotOnOrAfter)
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: Extract user info from assertion
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: Create Authentication object
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: Save to SecurityContext
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: Create HTTP Session
+    Ezbuy-Saml-001			->>Browser: 302 Redirect to /home
+
+    Browser->>Ezbuy-Saml-001			: GET /home
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: HomeController.home()<br/>(Extract principal)
+    Ezbuy-Saml-001			->>Browser: 200 OK - home.html<br/>(Welcome, username!)
+    Browser->>User: Display Home page with username
+                </div>
+            </div>
+            <div class="summary">
+                <h3>📝 Description:</h3>
+                <p>
+                    When a user accesses Ezbuy-Saml-001 for the first time, the system redirects to Keycloak for authentication.
+                    After the user enters credentials, Keycloak creates a SAML Response and sends it back to Ezbuy-Saml-001			.
+                    Ezbuy-Saml-001 validates the response, creates a session, and displays the home page.
+                </p>
+            </div>
+        </div>
+
+        <div class="scenario">
+            <h2>
+                <span class="scenario-icon">🔄</span>
+                Scenario 2: SSO Flow - Ezbuy-Saml-002	 (Already logged in at Ezbuy-Saml-001			)
+            </h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    participant User as 👤 User
+    participant Browser as 🌐 Browser
+    participant Ezbuy-Saml-001 as 📱 Ezbuy-Saml-001			<br/>(Port 8082)
+    participant Ezbuy-Saml-002	 as 📱 Ezbuy-Saml-002	<br/>(Port 8083)
+    participant Keycloak as 🔑 Keycloak IdP<br/>(localhost:8080)
+
+    Note over User,Keycloak: User already logged in at Ezbuy-Saml-001			<br/>Has Keycloak session cookie
+
+    User->>Browser: Open new tab, access http://localhost:8083/
+    Browser->>Ezbuy-Saml-002	: GET /
+    Ezbuy-Saml-002	->>Ezbuy-Saml-002	: SecurityFilterChain: Check authentication
+    Ezbuy-Saml-002	->>Ezbuy-Saml-002	: User not authenticated (no Ezbuy-Saml-002	 session)
+    Ezbuy-Saml-002	->>Browser: 302 Redirect to /saml2/authenticate/keycloak
+    Browser->>Ezbuy-Saml-002	: GET /saml2/authenticate/keycloak
+
+    Note over Ezbuy-Saml-002	: Spring Security SAML2<br/>creates SAML AuthnRequest
+
+    Ezbuy-Saml-002	->>Ezbuy-Saml-002	: Create SAML AuthnRequest<br/>(EntityID: Ezbuy-Saml-002	, ACS: Ezbuy-Saml-002	)
+    Ezbuy-Saml-002	->>Ezbuy-Saml-002	: Sign request with keystore
+    Ezbuy-Saml-002	->>Browser: 302 Redirect to Keycloak SSO<br/>(POST with SAMLRequest)
+    Browser->>Keycloak: POST /realms/ezbuy-server/protocol/saml<br/>(SAML AuthnRequest + Keycloak Session Cookie)
+
+    Note over Keycloak: Validate SAMLRequest<br/>Check Keycloak Session Cookie<br/>User already authenticated!
+
+    Keycloak->>Keycloak: Detect user has existing session<br/>(from cookie)
+    Keycloak->>Keycloak: Create SAML Assertion immediately<br/>(no need to login again)
+    Keycloak->>Keycloak: Sign SAML Response
+    Keycloak->>Browser: 200 OK - POST form with SAMLResponse<br/>(auto-submit to Ezbuy-Saml-002	 ACS)
+    Browser->>Ezbuy-Saml-002	: POST /login/saml2/sso/keycloak<br/>(SAMLResponse)
+
+    Note over Ezbuy-Saml-002	: OpenSaml4AuthenticationProvider<br/>Validate SAML Response
+
+    Ezbuy-Saml-002	->>Ezbuy-Saml-002	: Validate signature
+    Ezbuy-Saml-002	->>Ezbuy-Saml-002	: Validate assertion
+    Ezbuy-Saml-002	->>Ezbuy-Saml-002	: Extract user info from assertion
+    Ezbuy-Saml-002	->>Ezbuy-Saml-002	: Create Authentication object
+    Ezbuy-Saml-002	->>Ezbuy-Saml-002	: Save to SecurityContext
+    Ezbuy-Saml-002	->>Ezbuy-Saml-002	: Create HTTP Session (Ezbuy-Saml-002	 session)
+    Ezbuy-Saml-002	->>Browser: 302 Redirect to /home
+
+    Browser->>Ezbuy-Saml-002	: GET /home
+    Ezbuy-Saml-002	->>Ezbuy-Saml-002	: HomeController.home()<br/>(Extract principal)
+    Ezbuy-Saml-002	->>Browser: 200 OK - home.html<br/>(Welcome, username!)
+    Browser->>User: Display Home page Ezbuy-Saml-002	<br/>(Auto login - SSO successful!)
+                </div>
+            </div>
+            <div class="summary">
+                <h3>📝 Description:</h3>
+                <p>
+                    When a user has already logged in at Ezbuy-Saml-001 and has a Keycloak session cookie, accessing Ezbuy-Saml-002
+                    will automatically authenticate without requiring credentials again. Keycloak detects the session
+                    from the cookie and automatically creates a SAML assertion for Ezbuy-Saml-002	.
+                </p>
+            </div>
+        </div>
+
+        <div class="scenario">
+            <h2>
+                <span class="scenario-icon">🚪</span>
+                Scenario 3: Single Logout Flow (SLO)
+            </h2>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    participant User as 👤 User
+    participant Browser as 🌐 Browser
+    participant Ezbuy-Saml-001 as 📱 Ezbuy-Saml-001			<br/>(Port 8082)
+    participant Ezbuy-Saml-002	 as 📱 Ezbuy-Saml-002	<br/>(Port 8083)
+    participant Keycloak as 🔑 Keycloak IdP<br/>(localhost:8080)
+
+    Note over User,Keycloak: User logged in at both Ezbuy-Saml-001 and Ezbuy-Saml-002
+
+    User->>Browser: Click "Logout" button at Ezbuy-Saml-001
+    Browser->>Ezbuy-Saml-001			: POST /logout<br/>(CSRF token)
+
+    Note over Ezbuy-Saml-001			: Spring Security Logout Handler
+
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: LogoutHandler: Save username to new session
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: Invalidate Ezbuy-Saml-001 HTTP Session
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: Clear Ezbuy-Saml-001 cookies
+
+    Note over Ezbuy-Saml-001			: Spring Security SAML2 Logout<br/>Create SAML LogoutRequest
+
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: Create SAML LogoutRequest<br/>(NameID, SessionIndex)
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: Sign LogoutRequest
+    Ezbuy-Saml-001			->>Browser: 302 Redirect to Keycloak SLO<br/>(POST with SAMLRequest)
+    Browser->>Keycloak: POST /realms/ezbuy-server/protocol/saml<br/>(SAML LogoutRequest)
+
+    Note over Keycloak: Process Single Logout
+
+    Keycloak->>Keycloak: Validate LogoutRequest
+    Keycloak->>Keycloak: Invalidate Keycloak session
+    Keycloak->>Keycloak: Find all SP sessions<br/>(Ezbuy-Saml-001			, Ezbuy-Saml-002	)
+
+    Note over Keycloak: Front Channel Logout<br/>Send LogoutRequest to Ezbuy-Saml-002
+
+    Keycloak->>Browser: 200 OK - POST form with SAMLResponse<br/>(auto-submit to Ezbuy-Saml-001 SLO endpoint)
+    Browser->>Ezbuy-Saml-001			: POST /logout/saml2/slo<br/>(SAML LogoutResponse)
+
+    par Parallel Logout to Ezbuy-Saml-002
+        Keycloak->>Browser: POST form with LogoutRequest<br/>(auto-submit to Ezbuy-Saml-002	 SLO)
+        Browser->>Ezbuy-Saml-002	: POST /logout/saml2/slo<br/>(SAML LogoutRequest)
+        Ezbuy-Saml-002	->>Ezbuy-Saml-002	: Invalidate Ezbuy-Saml-002	 HTTP Session
+        Ezbuy-Saml-002	->>Ezbuy-Saml-002	: Clear Ezbuy-Saml-002	 cookies
+        Ezbuy-Saml-002	->>Browser: 200 OK - LogoutResponse
+        Browser->>Keycloak: POST LogoutResponse
+    end
+
+    Note over Ezbuy-Saml-001			: Logout Success Handler
+
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: LogoutSuccessHandler triggered
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: Get username from session
+    Ezbuy-Saml-001			->>Browser: 302 Redirect to /logout-success
+
+    Browser->>Ezbuy-Saml-001			: GET /logout-success
+    Ezbuy-Saml-001			->>Ezbuy-Saml-001			: HomeController.logoutSuccess()<br/>(Extract username)
+    Ezbuy-Saml-001			->>Browser: 200 OK - logout-success.html
+    Browser->>User: Display "Logout Successful!"<br/>(Goodbye, username!)
+
+    Note over User,Keycloak: All sessions have been invalidated:<br/>- Ezbuy-Saml-001 session<br/>- Ezbuy-Saml-002	 session<br/>- Keycloak session
+                </div>
+            </div>
+            <div class="summary">
+                <h3>📝 Description:</h3>
+                <p>
+                    When a user logs out from any app (Ezbuy-Saml-001 or Ezbuy-Saml-002	), Keycloak performs Single Logout
+                    by sending LogoutRequest to all other Service Providers (SP).
+                    All sessions (Ezbuy-Saml-001			, Ezbuy-Saml-002	, Keycloak) are invalidated.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            themeVariables: {
+                primaryColor: '#667eea',
+                primaryTextColor: '#fff',
+                primaryBorderColor: '#764ba2',
+                lineColor: '#667eea',
+                secondaryColor: '#764ba2',
+                tertiaryColor: '#f8f9fa'
+            },
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            sequence: {
+                diagramMarginX: 50,
+                diagramMarginY: 10,
+                actorMargin: 50,
+                width: 150,
+                height: 65,
+                boxMargin: 10,
+                boxTextMargin: 5,
+                noteMargin: 10,
+                messageMargin: 35,
+                mirrorActors: true,
+                bottomMarginAdj: 1,
+                useMaxWidth: true,
+                rightAngles: false,
+                showSequenceNumbers: false
+            }
+        });
+
+        document.getElementById('date').textContent = new Date().toLocaleString('en-US');
+    </script>
+</body>
+</html>
+
