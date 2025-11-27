@@ -1,0 +1,32 @@
+server:
+  port: 8083
+  name: Ezbuy Saml 002
+  servlet:
+    session:
+      cookie:
+        name: JSESSIONID_EZBUY_02
+
+spring:
+  security:
+    saml2:
+      relyingparty:
+        registration:
+          keycloak:
+            assertingparty:
+              metadata-uri: http://localhost:8080/realms/ezbuy-server/protocol/saml/descriptor
+            entity-id: ezbuy-saml-client-02
+            signing:
+              credentials:
+                - private-key-location: classpath:credentials/private-key.pem
+                  certificate-location: classpath:credentials/certificate.pem
+            acs:
+              location: http://localhost:${server.port}/login/saml2/sso/keycloak
+              binding: POST
+            singlelogout:
+              binding: POST
+              url: http://localhost:${server.port}/logout/saml2/slo
+
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
