@@ -8,23 +8,19 @@ server:
 
 spring:
   security:
-    saml2:
-      relyingparty:
+    oauth2:
+      client:
         registration:
           keycloak:
-            assertingparty:
-              metadata-uri: http://localhost:8080/realms/ezbuy-server/protocol/saml/descriptor
-            entity-id: ezbuy-saml-client-01
-            signing:
-              credentials:
-                - private-key-location: classpath:credentials/private-key.pem
-                  certificate-location: classpath:credentials/certificate.pem
-            acs:
-              location: http://localhost:${server.port}/login/saml2/sso/keycloak
-              binding: POST
-            singlelogout:
-              binding: POST
-              url: http://localhost:${server.port}/logout/saml2/slo
+            client-id: ezbuy-oidc-client
+            client-secret: INSERT_CLIENT_SECRET_HERE
+            scope: openid, profile, email
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8080/realms/ezbuy-server
+            user-name-attribute: preferred_username
 
   thymeleaf:
     cache: false

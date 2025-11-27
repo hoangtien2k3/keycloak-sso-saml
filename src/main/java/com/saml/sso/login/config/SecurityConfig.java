@@ -17,16 +17,11 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/saml2/**", "/logout/saml2/**", "/logout")
-                )
+        http
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/saml2/**", "/logout/saml2/**", "/logout-success", "/debug/**").permitAll()
-                        .anyRequest().authenticated()
-                )
-                .saml2Login(Customizer.withDefaults())
-                .saml2Logout(Customizer.withDefaults())
-                .saml2Metadata(Customizer.withDefaults());
+                        .requestMatchers("/login/**", "/logout-success", "/debug/**").permitAll()
+                        .anyRequest().authenticated())
+                .oauth2Login(Customizer.withDefaults());
 
         logger.info("Security Filter Chain configured successfully with custom logout response resolver");
         return http.build();

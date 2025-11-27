@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.saml2.provider.service.authentication.Saml2AuthenticatedPrincipal;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,7 +27,7 @@ public class HomeController {
         logger.info("HomeController.index() called");
         logger.info("Session ID: {}", request.getSession().getId());
         logger.info("Request URI: {}", request.getRequestURI());
-        
+
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated() && !(auth.getPrincipal() instanceof String)) {
             logger.info("User is authenticated: {}", auth.getName());
@@ -39,14 +39,14 @@ public class HomeController {
     }
 
     @GetMapping("/home")
-    public String home(@AuthenticationPrincipal Saml2AuthenticatedPrincipal principal, 
-                       Model model,
-                       HttpServletRequest request,
-                       HttpSession session) {
+    public String home(@AuthenticationPrincipal OidcUser principal,
+            Model model,
+            HttpServletRequest request,
+            HttpSession session) {
         logger.info("HomeController.home() called");
         logger.info("Home Session ID: {}", session.getId());
         logger.info("Home Request URI: {}", request.getRequestURI());
-        
+
         if (principal != null) {
             String username = principal.getName();
             logger.info("User authenticated: {}", username);
@@ -57,7 +57,7 @@ public class HomeController {
         } else {
             logger.warn("Principal is null in home endpoint");
         }
-        
+
         return "home";
     }
 
@@ -65,7 +65,6 @@ public class HomeController {
     public String login(HttpServletRequest request) {
         logger.info("HomeController.login() called");
         logger.info("Login Request URI: {}", request.getRequestURI());
-        return "redirect:/saml2/authenticate/keycloak";
+        return "redirect:/oauth2/authorization/keycloak";
     }
 }
-
